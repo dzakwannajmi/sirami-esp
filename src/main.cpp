@@ -211,14 +211,16 @@ void printRow(uint8_t row, const char *text) {
   lcd.print(padded);
 }
 
-// "Suhu:30C Tn: 42%"
+// "Suhu:30C Tn: 42%", or "Tn: ERR" when the soil probe reads a fault
 // "Udara: 70% TUTUP"
 void updateLcd() {
   char line1[24];
   char line2[24];
 
-  if (sensorFault) {
-    snprintf(line1, sizeof(line1), "SENSOR ERROR");
+  if (sensorFault && isnan(temperatureC)) {
+    snprintf(line1, sizeof(line1), "Suhu:--C Tn: ERR");
+  } else if (sensorFault) {
+    snprintf(line1, sizeof(line1), "Suhu:%2dC Tn: ERR", (int)temperatureC);
   } else if (isnan(temperatureC)) {
     snprintf(line1, sizeof(line1), "Suhu:--C Tn:%3d%%", soilPercent);
   } else {
@@ -271,9 +273,11 @@ void fetchCommand() {
 }
 
 void sendReport() {
-  if (sensorFault || isnan(temperatureC) || isnan(humidityRH)) return;
+  if (isnan(temperatureC) || isnan(humidityRH)) return;
   JsonDocument report;
-  report["soil_moisture"] = soilPercent;
+  // A faulty soil probe is sent as null, so the air readings still get through.
+  if (sensorFault) report["soil_moisture"] = nullptr;
+  else report["soil_moisture"] = soilPercent;
   report["temperature"] = temperatureC;
   report["air_humidity"] = humidityRH;
   report["self_controlled"] = true;

@@ -27,6 +27,7 @@ pio device monitor
 
 - Manual mode: the pump follows the dashboard button, with no time limit, even if the soil sensor reads a fault.
 - Automatic mode: the pump starts below the dry threshold (limited to 10-55%), stops at 60% or after 20 seconds, then waits 60 seconds. A soil sensor fault keeps it off.
+- A soil sensor fault does not stop the reports: `soil_moisture` is sent as `null`, so temperature and air humidity still reach the dashboard.
 - Without a server connection for 30 seconds, the board applies the automatic rules with a 35% threshold.
 
 `DRY_RAW` and `WET_RAW` in `src/main.cpp` are placeholders. Calibrate them with your own soil probe.
